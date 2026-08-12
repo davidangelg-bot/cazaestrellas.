@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CazaEstrellas</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #09001f, #17004d, #001b3d);
+        color: white;
+        height: 100vh;
+        overflow: hidden;
+    }
+
+    #menu {
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        padding: 20px;
+    }
+
+    .logo {
+        font-size: 65px;
+        margin-bottom: 10px;
+        animation: flotar 2s infinite ease-in-out;
+    }
+
+    h1 {
+        font-size: 42px;
+        color: #ffe600;
+        text-shadow: 0 0 15px #ff9d00;
+        margin-bottom: 10px;
+    }
+
+    .descripcion {
+        max-width: 350px;
+        color: #d8d8e8;
+        line-height: 1.5;
+        margin-bottom: 30px;
+    }
+
+    button {
+        border: none;
+        border-radius: 15px;
+        padding: 15px 40px;
+        font-size: 20px;
+        font-weight: bold;
+        background: linear-gradient(135deg, #ffdd00, #ff8c00);
+        color: #241400;
+        cursor: pointer;
+        box-shadow: 0 5px 20px rgba(255, 174, 0, 0.4);
+    }
+
+    button:active {
+        transform: scale(0.95);
+    }
+
+    #juego {
+        display: none;
+        height: 100vh;
+        position: relative;
+    }
+
+    #panel {
+        height: 75px;
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        background: rgba(0,0,0,0.35);
+        border-bottom: 1px solid rgba(255,255,255,0.15);
+        z-index: 10;
+    }
+
+    .dato {
+        text-align: center;
+    }
+
+    .dato small {
+        display: block;
+        color: #aaa;
+        font-size: 12px;
+    }
+
+    .dato strong {
+        font-size: 24px;
+    }
+
+    #campo {
+        position: absolute;
+        top: 75px;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        overflow: hidden;
+    }
+
+    .estrella {
+        position: absolute;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+        font-size: 45px;
+        filter: drop-shadow(0 0 12px #ffe600);
+        animation: aparecer 0.2s ease-out;
+        transition: transform 0.1s;
+    }
+
+    .estrella:active {
+        transform: scale(0.7);
+    }
+
+    #mensaje {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 30px;
+        font-weight: bold;
+        pointer-events: none;
+        opacity: 0;
+        z-index: 20;
+    }
+
+    .puntos {
+        animation: puntos 0.5s ease-out;
+    }
+
+    #resultado {
+        display: none;
+        height: 100vh;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        text-align: center;
+        padding: 20px;
+    }
+
+    #resultado h2 {
+        font-size: 40px;
+        color: #ffe600;
+        margin-bottom: 20px;
+    }
+
+    .resultado-numero {
+        font-size: 70px;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+
+    #recordTexto {
+        color: #aaa;
+        margin-bottom: 30px;
+    }
+
+    @keyframes aparecer {
+        from {
+            transform: scale(0);
+            opacity: 0;
+        }
+        to {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+
+    @keyframes flotar {
+        0%, 100% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(-10px);
+        }
+    }
+
+    @keyframes puntos {
+        0% {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+        100% {
+            opacity: 0;
+            transform: translate(-50%, -100px) scale(1.5);
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<!-- MENÚ -->
+<div id="menu">
+
+    <div class="logo">⭐</div>
+
+    <h1>CazaEstrellas</h1>
+
+    <p class="descripcion">
+        ¡Atrapa todas las estrellas que puedas antes de que se acabe el tiempo!
+        Las estrellas serán cada vez más difíciles de atrapar.
+    </p>
+
+    <button onclick="iniciarJuego()">JUGAR</button>
+
+</div>
+
+
+<!-- JUEGO -->
+<div id="juego">
+
+    <div id="panel">
+
+        <div class="dato">
+            <small>PUNTOS</small>
+            <strong id="puntos">0</strong>
+        </div>
+
+        <div class="dato">
+            <small>TIEMPO</small>
+            <strong id="tiempo">30</strong>
+        </div>
+
+        <div class="dato">
+            <small>COMBO</small>
+            <strong id="combo">x1</strong>
+        </div>
+
+    </div>
+
+    <div id="campo"></div>
+
+    <div id="mensaje"></div>
+
+</div>
+
+
+<!-- RESULTADO -->
+<div id="resultado">
+
+    <div class="logo">🏆</div>
+
+    <h2>¡Tiempo!</h2>
+
+    <div class="resultado-numero" id="puntuacionFinal">
+        0
+    </div>
+
+    <p id="recordTexto">
+        Mejor puntuación: 0
+    </p>
+
+    <button onclick="volverAJugar()">
+        JUGAR DE NUEVO
+    </button>
+
+</div>
+
+
+<script>
+
+let puntos = 0;
+let tiempo = 30;
+let combo = 1;
+let mejorPuntuacion = localStorage.getItem("mejorPuntuacion") || 0;
+
+let intervaloTiempo;
+let intervaloEstrella;
+let juegoActivo = false;
+
+const menu = document.getElementById("menu");
+const juego = document.getElementById("juego");
+const resultado = document.getElementById("resultado");
+
+const campo = document.getElementById("campo");
+
+const puntosTexto = document.getElementById("puntos");
+const tiempoTexto = document.getElementById("tiempo");
+const comboTexto = document.getElementById("combo");
+
+const puntuacionFinal = document.getElementById("puntuacionFinal");
+const recordTexto = document.getElementById("recordTexto");
+
+
+function iniciarJuego() {
+
+    puntos = 0;
+    tiempo = 30;
+    combo = 1;
+
+    juegoActivo = true;
+
+    puntosTexto.textContent = puntos;
+    tiempoTexto.textContent = tiempo;
+    comboTexto.textContent = "x1";
+
+    menu.style.display = "none";
+    resultado.style.display = "none";
+    juego.style.display = "block";
+
+    campo.innerHTML = "";
+
+    crearEstrella();
+
+    intervaloTiempo = setInterval(contarTiempo, 1000);
+
+    intervaloEstrella = setInterval(crearEstrella, 1000);
+}
+
+
+function contarTiempo() {
+
+    tiempo--;
+
+    tiempoTexto.textContent = tiempo;
+
+    if (tiempo <= 0) {
+        terminarJuego();
+    }
+}
+
+
+function crearEstrella() {
+
+    if (!juegoActivo) return;
+
+    // Eliminar estrellas anteriores
+    const estrellas = document.querySelectorAll(".estrella");
+
+    estrellas.forEach(estrella => {
+        estrella.remove();
+    });
+
+
+    const estrella = document.createElement("div");
+
+    estrella.classList.add("estrella");
+    estrella.textContent = "⭐";
+
+
+    // Tamaño progresivamente más pequeño
+    const dificultad = Math.max(28, 55 - (30 - tiempo) * 0.7);
+
+    estrella.style.width = dificultad + "px";
+    estrella.style.height = dificultad + "px";
+    estrella.style.fontSize = dificultad + "px";
+
+
+    // Posición aleatoria
+    const ancho = campo.clientWidth - dificultad;
+    const alto = campo.clientHeight - dificultad;
+
+    const x = Math.random() * ancho;
+    const y = Math.random() * alto;
+
+
+    estrella.style.left = x + "px";
+    estrella.style.top = y + "px";
+
+
+    estrella.onclick = atraparEstrella;
+
+
+    campo.appendChild(estrella);
+}
+
+
+function atraparEstrella(event) {
+
+    if (!juegoActivo) return;
+
+    event.stopPropagation();
+
+
+    puntos += 10 * combo;
+
+    combo++;
+
+    if (combo > 10) {
+        combo = 10;
+    }
+
+
+    puntosTexto.textContent = puntos;
+    comboTexto.textContent = "x" + combo;
+
+
+    mostrarPuntos("+" + (10 * (combo - 1)));
+
+
+    crearEstrella();
+}
+
+
+function mostrarPuntos(texto) {
+
+    const mensaje = document.getElementById("mensaje");
+
+    mensaje.textContent = texto;
+
+    mensaje.style.color = "#ffe600";
+
+    mensaje.classList.remove("puntos");
+
+    void mensaje.offsetWidth;
+
+    mensaje.classList.add("puntos");
+
+    mensaje.style.opacity = "1";
+}
+
+
+function terminarJuego() {
+
+    juegoActivo = false;
+
+    clearInterval(intervaloTiempo);
+    clearInterval(intervaloEstrella);
+
+    campo.innerHTML = "";
+
+    if (puntos > mejorPuntuacion) {
+
+        mejorPuntuacion = puntos;
+
+        localStorage.setItem(
+            "mejorPuntuacion",
+            mejorPuntuacion
+        );
+    }
+
+
+    puntuacionFinal.textContent = puntos;
+
+    recordTexto.textContent =
+        "Mejor puntuación: " + mejorPuntuacion;
+
+
+    juego.style.display = "none";
+
+    resultado.style.display = "flex";
+}
+
+
+function volverAJugar() {
+
+    resultado.style.display = "none";
+
+    iniciarJuego();
+}
+
+</script>
+
+</body>
+</html>
